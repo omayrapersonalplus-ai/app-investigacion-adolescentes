@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b5b">
+  <title>Registro de salud adolescente</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Registro de salud adolescente</h1>
+      <p>Actividad física · Alimentación · Seguimiento</p>
+    </div>
+    <span class="tag">Proyecto de investigación</span>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Participantes</h2>
+      <div class="inline">
+        <label for="participantSelect">Participante seleccionado</label>
+        <select id="participantSelect">
+          <option value="">Selecciona un participante</option>
+        </select>
+        <button id="newParticipantBtn" type="button">Nuevo participante</button>
+        <button id="deleteParticipantBtn" class="danger" type="button">
+          Eliminar participante
+        </button>
+      </div>
+      <p id="status" class="muted" aria-live="polite">
+        Crea un participante para empezar.
+      </p>
+    </section>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-tab="basal" type="button">Datos basales</button>
+      <button class="tab" data-tab="dashboard" type="button">Dashboard</button>
+      <button class="tab" data-tab="kidmed" type="button">KIDMED</button>
+      <button class="tab" data-tab="paq" type="button">PAQ-A</button>
+      <button class="tab" data-tab="daily" type="button">Actividad diaria</button>
+      <button class="tab" data-tab="food" type="button">Alimentación</button>
+      <button class="tab" data-tab="report" type="button">Informe</button>
+    </nav>
+
+    <section id="tab-basal" class="tab-panel panel">
+      <h2>Datos basales</h2>
+      <form id="basalForm">
+        <div class="form-grid">
+          <label>Código del participante
+            <input name="code" required maxlength="40">
+          </label>
+          <label>Fecha de evaluación
+            <input name="assessmentDate" type="date" required>
+          </label>
+          <label>Edad (años)
+            <input name="age" type="number" min="10" max="19" required>
+          </label>
+          <label>Sexo (si procede)
+            <select name="sex">
+              <option value="">Sin especificar</option>
+              <option value="F">Femenino</option>
+              <option value="M">Masculino</option>
+              <option value="Otro">Otro</option>
+              <option value="No informa">Prefiere no informar</option>
+            </select>
+          </label>
+          <label>Peso (kg)
+            <input name="weight" type="number" min="1" max="300" step="0.1" required>
+          </label>
+          <label>Talla (cm)
+            <input name="height" type="number" min="50" max="250" step="0.1" required>
+          </label>
+          <label>Curso o grupo
+            <input name="group" maxlength="80">
+          </label>
+          <label>Observaciones
+            <textarea name="notes" rows="2"></textarea>
+          </label>
+        </div>
+        <p id="bmiResult" class="result">IMC: —</p>
+        <button type="submit">Guardar datos basales</button>
+      </form>
+    </section>
+
+    <section id="tab-dashboard" class="tab-panel panel hidden">
+      <h2>Dashboard de investigación</h2>
+      <label>Filtrar por grupo
+        <select id="dashboardGroupFilter">
+          <option value="">Todos los grupos</option>
+        </select>
+      </label>
+      <div id="dashboardMetrics" class="dashboard-metrics"></div>
+      <div class="dashboard-grid">
+        <article class="dashboard-card">
+          <h3>Distribución KIDMED</h3>
+          <div id="kidmedDistribution"></div>
+        </article>
+        <article class="dashboard-card">
+          <h3>PAQ-A por grupo</h3>
+          <div id="paqByGroup"></div>
+        </article>
+      </div>
+      <article class="dashboard-card">
+        <h3>Actividad y registros</h3>
+        <div id="activitySummary"></div>
+      </article>
+      <article class="dashboard-card">
+        <h3>Participantes</h3>
+        <div id="dashboardParticipants" class="table-wrap"></div>
+      </article>
+    </section>
+
+    <section id="tab-kidmed" class="tab-panel panel hidden">
+      <h2>Cuestionario KIDMED</h2>
+      <p class="muted">
+        Introduce las respuestas siguiendo la versión validada que utilices
+        en tu investigación. Comprueba la codificación antes de administrar
+        el cuestionario.
+      </p>
+      <form id="kidmedForm">
+        <div id="kidmedQuestions" class="question-list"></div>
+        <label>Observaciones
+          <textarea name="notes" rows="2"></textarea>
+        </label>
+        <p id="kidmedResult" class="result">Puntuación: —</p>
+        <button type="submit">Guardar KIDMED</button>
+      </form>
+    </section>
+
+    <section id="tab-paq" class="tab-panel panel hidden">
+      <h2>Cuestionario PAQ-A</h2>
+      <p class="notice">
+        Registra las puntuaciones obtenidas mediante la versión validada
+        del PAQ-A. Esta pantalla no sustituye al cuestionario oficial.
+      </p>
+      <form id="paqForm">
+        <label>Fecha de administración
+          <input name="date" type="date" required>
+        </label>
+        <div id="paqQuestions" class="question-list"></div>
+        <label>Pregunta 9: enfermedad u otras circunstancias
+          <select name="q9">
+            <option value="">Sin registrar</option>
+            <option value="no">No</option>
+            <option value="yes">Sí</option>
+          </select>
+        </label>
+        <label>Detalle opcional
+          <textarea name="q9Details" rows="2"></textarea>
+        </label>
+        <p id="paqResult" class="result">Puntuación media: —</p>
+        <button type="submit">Guardar PAQ-A</button>
+      </form>
+    </section>
+
+    <section id="tab-daily" class="tab-panel panel hidden">
+      <h2>Registro diario de actividad</h2>
+      <form id="dailyForm">
+        <div class="form-grid">
+          <label>Fecha
+            <input name="date" type="date" required>
+          </label>
+          <label>Actividad
+            <input name="activity" required maxlength="120">
+          </label>
+          <label>Duración (minutos)
+            <input name="minutes" type="number" min="0" max="1440" required>
+          </label>
+          <label>Intensidad
+            <select name="intensity">
+              <option value="">No registrada</option>
+              <option value="Ligera">Ligera</option>
+              <option value="Moderada">Moderada</option>
+              <option value="Vigorosa">Vigorosa</option>
+            </select>
+          </label>
+          <label>Contexto
+            <select name="context">
+              <option value="">No registrado</option>
+              <option value="Educación física">Educación física</option>
+              <option value="Desplazamiento">Desplazamiento</option>
+              <option value="Deporte organizado">Deporte organizado</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Hogar">Hogar</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <label>Observaciones
+            <textarea name="notes" rows="2"></textarea>
+          </label>
+        </div>
+        <button type="submit">Añadir actividad</button>
+      </form>
+      <h3>Registros guardados</h3>
+      <div id="dailyList" class="table-wrap"></div>
+    </section>
+
+    <section id="tab-food" class="tab-panel panel hidden">
+      <h2>Registro de alimentación</h2>
+      <form id="foodForm">
+        <div class="form-grid">
+          <label>Fecha
+            <input name="date" type="date" required>
+          </label>
+          <label>Comida
+            <select name="meal" required>
+              <option value="Desayuno">Desayuno</option>
+              <option value="Media mañana">Media mañana</option>
+              <option value="Comida">Comida</option>
+              <option value="Merienda">Merienda</option>
+              <option value="Cena">Cena</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </label>
+          <label>Alimentos y bebidas
+            <textarea name="items" rows="2" required></textarea>
+          </label>
+          <label for="foodPhoto">Fotografía
+            <input id="foodPhoto" name="photo" type="file"
+              accept="image/jpeg,image/png,image/webp">
+          </label>
+          <label>Observaciones
+            <textarea name="notes" rows="2"></textarea>
+          </label>
+        </div>
+        <div id="photoPreview" class="photo-preview hidden">
+          <p>Vista previa</p>
+          <img id="photoPreviewImg" alt="Vista previa de la comida">
+          <button id="removePhotoBtn" type="button" class="danger">Quitar foto</button>
+        </div>
+        <p class="muted">
+          Evita fotografiar caras, documentos u otros datos personales.
+          El límite de imagen es de 2 MB.
+        </p>
+        <button type="submit">Guardar comida</button>
+      </form>
+      <h3>Registros guardados</h3>
+      <div id="foodList" class="table-wrap"></div>
+    </section>
+
+    <section id="tab-report" class="tab-panel panel hidden">
+      <h2>Informe del participante</h2>
+      <div id="reportContent">
+        <p>Selecciona un participante para ver su resumen.</p>
+      </div>
+      <div class="button-row">
+        <button id="exportParticipantBtn" type="button">Exportar participante (JSON)</button>
+        <button id="exportCsvBtn" type="button">Exportar datos (CSV)</button>
+        <button id="exportJsonBtn" type="button">Exportar base completa (JSON)</button>
+      </div>
+      <div class="backup-section">
+        <h3>Restaurar copia de seguridad</h3>
+        <label for="importJsonFile">Archivo JSON
+          <input id="importJsonFile" type="file" accept=".json,application/json">
+        </label>
+        <button id="importJsonBtn" type="button">Restaurar datos</button>
+      </div>
+      <p class="muted">
+        Los datos se guardan en este navegador. Para investigación real,
+        utiliza un sistema seguro, con acceso controlado y copias protegidas.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Herramienta de registro para investigación. No constituye diagnóstico
+    médico ni sustituye los instrumentos oficiales validados.
+  </footer>
+</body>
+</html>
